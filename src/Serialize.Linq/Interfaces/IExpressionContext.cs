@@ -7,7 +7,7 @@ namespace Serialize.Linq.Interfaces
 {
     public interface IExpressionContext
     {
-        BindingFlags? GetBindingFlags();
+        BindingFlags? GetBindingFlags(MemberTypes memberTypes);
 
         ParameterExpression GetParameterExpression(ParameterExpressionNode node);
 

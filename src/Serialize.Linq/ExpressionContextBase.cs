@@ -6,10 +6,11 @@ using System.Collections.Concurrent;
 using System.Linq.Expressions;
 using Serialize.Linq.Interfaces;
 using Serialize.Linq.Nodes;
+using Serialize.Linq.Extensions;
 
 namespace Serialize.Linq
 {
-    public abstract class ExpressionContextBase : IExpressionContext
+    public abstract class ExpressionContextBase : IExpressionContext, IMemberAccessibilitySettings
     {
         private readonly ConcurrentDictionary<string, ParameterExpression> _parameterExpressions;
         private readonly ConcurrentDictionary<string, Type> _typeCache;
@@ -22,6 +23,12 @@ namespace Serialize.Linq
 
         public bool AllowPrivateFieldAccess { get; set; }
 
+        public bool AllowPrivatePropertyAccess { get; set; }
+
+        public bool AllowPrivateMethodAccess { get; set; }
+
+        public bool AllowPrivateConstructorAccess { get; set; }
+
         /// <summary>
         /// Optional allow-list applied to every type resolved during deserialization.
         /// When set, any resolved type rejected by the filter causes a
@@ -31,12 +38,9 @@ namespace Serialize.Linq
         /// </summary>
         public ITypeFilter TypeFilter { get; set; }
 
-        public virtual BindingFlags? GetBindingFlags()
+        public virtual BindingFlags? GetBindingFlags(MemberTypes memberTypes)
         {
-            if (!AllowPrivateFieldAccess)
-                return null;
-
-            return BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            return this.GetAccessibilitySettingsAsBindingFlags(memberTypes);
         }
 
         public virtual ParameterExpression GetParameterExpression(ParameterExpressionNode node)

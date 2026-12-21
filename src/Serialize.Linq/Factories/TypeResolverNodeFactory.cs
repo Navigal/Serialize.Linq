@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using Serialize.Linq.Extensions;
 using Serialize.Linq.Internals;
 using Serialize.Linq.Nodes;
 
@@ -90,16 +91,13 @@ namespace Serialize.Linq.Factories
                                 if (memberExpression.Expression.NodeType == ExpressionType.Constant)
                                 {
                                     var constantExpression = (ConstantExpression)memberExpression.Expression;
-                                    var flags = GetBindingFlags();
 
                                     constantValue = constantExpression.Value;
                                     constantValueType = constantExpression.Type;
                                     var match = false;
                                     do
                                     {
-                                        var fields = flags == null
-                                            ? constantValueType.GetFields()
-                                            : constantValueType.GetFields(flags.Value);
+                                        var fields = constantValueType.GetFields(this.GetBindingFlags(MemberTypes.Field));
                                         var memberField = fields.Length > 0
                                             ? fields.SingleOrDefault(n => field.Name.Equals(n.Name))
                                             : null;
@@ -142,7 +140,7 @@ namespace Serialize.Linq.Factories
                                 }
                             }
 
-                            if (field.IsPrivate || field.IsFamilyAndAssembly)
+                            if ((field.IsPrivate || field.IsFamilyAndAssembly) && field.IsStatic)
                             {
                                 constantValue = field.GetValue(null);
                                 return true;
@@ -192,21 +190,19 @@ namespace Serialize.Linq.Factories
             }
 
             var constantExpression = (ConstantExpression)memberExpression.Expression;
-            var flags = GetBindingFlags();
-
 
             object constantValue = null;
 
             if (memberExpression.Member is FieldInfo)
             {
-                var fields = flags == null ? constantExpression.Type.GetFields() : constantExpression.Type.GetFields(flags.Value);
+                var fields = constantExpression.Type.GetFields(this.GetBindingFlags(MemberTypes.Field));
                 var memberField = fields.Single(n => memberExpression.Member.Name.Equals(n.Name));
 
                 constantValue = memberField.GetValue(constantExpression.Value);
             }
             else if (memberExpression.Member is PropertyInfo)
             {
-                var properties = flags == null ? constantExpression.Type.GetProperties() : constantExpression.Type.GetProperties(flags.Value);
+                var properties = constantExpression.Type.GetProperties(this.GetBindingFlags(MemberTypes.Property));
                 var memberProperty = properties.Single(n => memberExpression.Member.Name.Equals(n.Name));
 
                 constantValue = memberProperty.GetValue(constantExpression.Value, null);

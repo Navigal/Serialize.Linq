@@ -2,6 +2,7 @@
 using System;
 using System.Linq.Expressions;
 using System.Reflection;
+using Serialize.Linq.Extensions;
 using Serialize.Linq.Interfaces;
 using Serialize.Linq.Nodes;
 
@@ -70,12 +71,9 @@ namespace Serialize.Linq.Factories
         /// <summary>
         /// Gets binding flags to be used when accessing type members.
         /// </summary>
-        public BindingFlags? GetBindingFlags()
+        public BindingFlags? GetBindingFlags(MemberTypes memberTypes)
         {
-            if (!Settings.AllowPrivateFieldAccess)
-                return null;
-
-            return BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            return Settings.GetAccessibilitySettingsAsBindingFlags(memberTypes);
         }
     }
 }

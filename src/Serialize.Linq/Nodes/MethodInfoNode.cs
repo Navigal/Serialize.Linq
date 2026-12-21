@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
+using Serialize.Linq.Extensions;
 using Serialize.Linq.Interfaces;
 
 namespace Serialize.Linq.Nodes
@@ -24,7 +25,7 @@ namespace Serialize.Linq.Nodes
 
         protected override IEnumerable<MethodInfo> GetMemberInfosForType(IExpressionContext context, Type type)
         {
-            return type.GetMethods();
+            return type.GetMethods(context.GetBindingFlags(MemberTypes.Method));
         }
 
         #region DataMember
