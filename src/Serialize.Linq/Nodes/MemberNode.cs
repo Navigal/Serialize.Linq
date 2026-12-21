@@ -42,6 +42,21 @@ namespace Serialize.Linq.Nodes
         #region DataMember
 #if !SERIALIZE_LINQ_OPTIMIZE_SIZE
         /// <summary>
+        /// Gets or sets the MemberType of this Node.
+        /// </summary>
+        /// <value>
+        /// The type of the declaring.
+        /// </value>
+        [DataMember(EmitDefaultValue = false)]
+#else
+        [DataMember(EmitDefaultValue = false, Name = "D")]
+#endif
+        #endregion
+        protected MemberTypes MemberType { get; private set; }
+
+        #region DataMember
+#if !SERIALIZE_LINQ_OPTIMIZE_SIZE
+        /// <summary>
         /// Gets or sets the type of the declaring.
         /// </summary>
         /// <value>
@@ -77,6 +92,7 @@ namespace Serialize.Linq.Nodes
         {
             DeclaringType = Factory.Create(memberInfo.DeclaringType);
             Signature = memberInfo.ToString();
+            MemberType = memberInfo.MemberType;
         }
 
         /// <summary>

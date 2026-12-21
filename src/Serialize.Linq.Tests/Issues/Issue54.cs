@@ -95,7 +95,8 @@ namespace Serialize.Linq.Tests.Issues
             // Serialize expression
             var settings = new FactorySettings
             {
-                AllowPrivateFieldAccess = true
+                AllowPrivateFieldAccess = true,
+                AllowPrivatePropertyAccess = true,
             };
             var serializer = new ExpressionSerializer(new JsonSerializer());
             var value = serializer.SerializeText(expression, settings);
@@ -104,7 +105,7 @@ namespace Serialize.Linq.Tests.Issues
             SetFields(actualValue);
 
             // Deserialize expression
-            var actualExpression = (Expression<Func<Test, bool>>)serializer.DeserializeText(value, new ExpressionContext { AllowPrivateFieldAccess = true });
+            var actualExpression = (Expression<Func<Test, bool>>)serializer.DeserializeText(value, new ExpressionContext { AllowPrivateFieldAccess = true, AllowPrivatePropertyAccess = true, });
             var func = actualExpression.Compile();
 
             // Set expected value.

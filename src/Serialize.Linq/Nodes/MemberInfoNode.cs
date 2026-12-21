@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.Serialization;
+using Serialize.Linq.Extensions;
 using Serialize.Linq.Interfaces;
 
 namespace Serialize.Linq.Nodes
@@ -25,10 +26,11 @@ namespace Serialize.Linq.Nodes
         {
             BindingFlags? flags = null;
             if (context != null)
-                flags = context.GetBindingFlags();
+                flags = context.GetBindingFlags(base.MemberType);
             else if (Factory != null)
-                flags = Factory.GetBindingFlags();
-            return flags == null ? type.GetMembers() : type.GetMembers(flags.Value);
+                flags = Factory.GetBindingFlags(base.MemberType);
+
+            return type.GetMembers(flags);
         }
     }
 }

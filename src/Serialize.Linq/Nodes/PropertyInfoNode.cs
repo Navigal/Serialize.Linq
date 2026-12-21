@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.Serialization;
+using Serialize.Linq.Extensions;
 using Serialize.Linq.Interfaces;
 
 namespace Serialize.Linq.Nodes
@@ -31,7 +32,7 @@ namespace Serialize.Linq.Nodes
 
         protected override IEnumerable<PropertyInfo> GetMemberInfosForType(IExpressionContext context, Type type)
         {
-            return type.GetProperties();
+            return type.GetProperties(context.GetBindingFlags(MemberTypes.Property));
         }
     }
 }

@@ -67,9 +67,9 @@ namespace Serialize.Linq.Factories
         /// <summary>
         /// Gets binding flags to be used when accessing type members.
         /// </summary>
-        public BindingFlags? GetBindingFlags()
+        public BindingFlags? GetBindingFlags(MemberTypes memberTypes)
         {
-            return _innerFactory.GetBindingFlags();
+            return _innerFactory.GetBindingFlags(memberTypes);
         }
 
         /// <summary>
