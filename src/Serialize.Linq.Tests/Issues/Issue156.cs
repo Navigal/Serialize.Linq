@@ -35,7 +35,8 @@ namespace Serialize.Linq.Tests.Issues
 
             serializer.SerializeText(expression, new FactorySettings
             {
-                AllowPrivateFieldAccess = true
+                AllowPrivateMethodAccess = true,
+                AllowPrivateFieldAccess = true,
             });
         }
     }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
 using Serialize.Linq.Exceptions;
+using Serialize.Linq.Extensions;
 using Serialize.Linq.Interfaces;
 
 namespace Serialize.Linq.Nodes
@@ -36,7 +37,16 @@ namespace Serialize.Linq.Nodes
             : base(factory)
         {
             if (memberInfo != null)
+            {
+                var bindingFlags = factory.GetBindingFlags(memberInfo.MemberType);
+
+                if (memberInfo.MatchesBindingFlags(bindingFlags) is false)
+                {;
+                    throw new MemberAccessException($"Type '{memberInfo.DeclaringType.FullName}' member '{memberInfo.Name}' is not accessible with flags '{bindingFlags}'."); 
+                }
+
                 Initialize(memberInfo);
+            }
         }
 
         #region DataMember

@@ -1,5 +1,6 @@
 ﻿
 using System;
+using System.Linq;
 using System.Reflection;
 
 namespace Serialize.Linq.Extensions
@@ -28,6 +29,17 @@ namespace Serialize.Linq.Extensions
             }
 
             throw new NotSupportedException("Unable to get return type of member of type " + member.GetType().Name);
+        }
+
+        public static bool MatchesBindingFlags(this MemberInfo memberInfo, BindingFlags? bindingFlags)
+        {
+            if ((memberInfo is MethodInfo methodInfo) && methodInfo.IsGenericMethod && methodInfo.IsGenericMethodDefinition == false)
+            {
+                memberInfo = methodInfo.GetGenericMethodDefinition();
+            }
+
+            // TODO optimize, instead of RTTI lookup it should be enough to compare memberInfo with bindingFlag
+            return memberInfo.DeclaringType.GetMembers(bindingFlags).Contains(memberInfo);
         }
     }
 }
